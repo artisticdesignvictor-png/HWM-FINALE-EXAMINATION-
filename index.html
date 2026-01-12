@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Hydrology & Water Resources CBT</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    margin: 0;
+    padding: 0;
+    color: #fff;
+}
+.container {
+    max-width: 900px;
+    margin: 30px auto;
+    background: #ffffff;
+    color: #000;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+}
+h1, h2 {
+    text-align: center;
+}
+.hidden { display: none; }
+button {
+    background: #2c5364;
+    color: #fff;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+}
+button:hover {
+    background: #203a43;
+}
+.timer {
+    font-size: 18px;
+    font-weight: bold;
+    color: darkred;
+    text-align: right;
+}
+.question {
+    margin: 15px 0;
+}
+.review {
+    background: #f4f4f4;
+    padding: 15px;
+    margin-top: 20px;
+    border-radius: 10px;
+}
+.correct { color: green; }
+.wrong { color: red; }
+.footer {
+    text-align: center;
+    margin-top: 25px;
+    font-size: 14px;
+    color: #333;
+}
+input[type="text"] {
+    width: 100%;
+    padding: 12px;
+    font-size: 16px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container" id="startScreen">
+    <h1>HYDROLOGY & WATER RESOURCES MANAGEMENT</h1>
+    <h2>CBT Examination</h2>
+    <p><strong>Instructions:</strong></p>
+    <ul>
+        <li>Total Questions: <b>70</b></li>
+        <li>Time Allowed: <b>10 Minutes</b></li>
+        <li>Attempt all questions</li>
+    </ul>
+    <label><b>Candidate Name:</b></label>
+    <input type="text" id="candidateName" placeholder="Enter your full name">
+    <br><br>
+    <button onclick="startExam()">Start Exam</button>
+</div>
+
+<div class="container hidden" id="examScreen">
+    <div class="timer" id="timer">Time Left: 10:00</div>
+    <h2 id="displayName"></h2>
+    <form id="examForm"></form>
+    <br>
+    <button onclick="submitExam()">Submit Exam</button>
+</div>
+
+<div class="container hidden" id="resultScreen">
+    <h2>Exam Result</h2>
+    <p id="finalName"></p>
+    <p id="score"></p>
+    <p id="percentage"></p>
+    <div id="corrections"></div>
+</div>
+
+<div class="footer">
+    CBT System | Built by <b>VICTOR ARTISTIC DESIGN</b>
+</div>
+
+<script>
+const questions = [];
+for(let i=1;i<=70;i++){
+    questions.push({
+        q: "Sample Question " + i + ": What is water resource management?",
+        options: ["A. Ignoring water use", "B. Sustainable use of water", "C. Water wastage", "D. Over-extraction"],
+        answer: 1
+    });
+}
+
+let time = 600;
+let timerInterval;
+
+function startExam(){
+    const name = document.getElementById("candidateName").value.trim();
+    if(name === ""){
+        alert("Please enter your name to continue.");
+        return;
+    }
+    document.getElementById("displayName").innerHTML = "Candidate: " + name;
+    document.getElementById("finalName").innerHTML = "<b>Candidate:</b> " + name;
+    document.getElementById("startScreen").classList.add("hidden");
+    document.getElementById("examScreen").classList.remove("hidden");
+    loadQuestions();
+    startTimer();
+}
+
+function loadQuestions(){
+    const form = document.getElementById("examForm");
+    questions.forEach((q, index)=>{
+        const div = document.createElement("div");
+        div.className = "question";
+        div.innerHTML = `<p><b>${index+1}. ${q.q}</b></p>` +
+        q.options.map((opt,i)=>`
+            <label>
+                <input type="radio" name="q${index}" value="${i}">
+                ${opt}
+            </label><br>
+        `).join("");
+        form.appendChild(div);
+    });
+}
+
+function startTimer(){
+    timerInterval = setInterval(()=>{
+        time--;
+        let min = Math.floor(time/60);
+        let sec = time%60;
+        document.getElementById("timer").innerHTML =
+            "Time Left: " + min + ":" + (sec<10?"0":"") + sec;
+        if(time<=0){
+            clearInterval(timerInterval);
+            submitExam();
+        }
+    },1000);
+}
+
+function submitExam(){
+    clearInterval(timerInterval);
+    let score = 0;
+    let reviewHTML = "<h3>Corrections</h3>";
+
+    questions.forEach((q,index)=>{
+        const selected = document.querySelector(`input[name="q${index}"]:checked`);
+        let userAns = selected ? parseInt(selected.value) : -1;
+
+        if(userAns === q.answer) score++;
+
+        reviewHTML += `<div class="review">
+            <b>${index+1}. ${q.q}</b><br>
+            Your Answer: <span class="${userAns===q.answer?'correct':'wrong'}">
+            ${userAns>=0?q.options[userAns]:"No answer"}
+            </span><br>
+            Correct Answer: <span class="correct">${q.options[q.answer]}</span>
+        </div>`;
+    });
+
+    document.getElementById("examScreen").classList.add("hidden");
+    document.getElementById("resultScreen").classList.remove("hidden");
+
+    document.getElementById("score").innerHTML = 
+        `<b>Score:</b> ${score} / ${questions.length}`;
+    document.getElementById("percentage").innerHTML =
+        `<b>Percentage:</b> ${(score/questions.length*100).toFixed(1)}%`;
+    document.getElementById("corrections").innerHTML = reviewHTML;
+}
+</script>
+
+</body>
+  </html>
